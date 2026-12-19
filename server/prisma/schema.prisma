@@ -1,0 +1,148 @@
+// CampusConnect database schema
+// Provider: SQLite for development. To migrate to MySQL later:
+//   1. change provider to "mysql"
+//   2. set DATABASE_URL="mysql://user:pass@localhost:3306/campusconnect"
+//   3. run `npx prisma migrate dev`
+// The models below stay the same — Prisma maps them to the new database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  description String?
+  head_name   String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  users    User[]
+  programs Program[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password_hash String
+  full_name     String
+  // Role values used in this release: student | faculty | organiser | admin
+  role          String   @default("student")
+  is_active     Boolean  @default(true)
+  academic_year Int?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  department_id String?
+  department    Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
+
+  programs          Program[]      @relation("ProgramOwner")
+  reviewed_programs Program[]      @relation("ProgramReviewer")
+  registrations     Registration[]
+  audit_logs        AuditLog[]
+
+  @@index([department_id])
+  @@index([role])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  created_at  DateTime @default(now())
+
+  programs Program[]
+}
+
+model Program {
+  id                    String    @id @default(cuid())
+  title                 String
+  description           String
+  format                String    @default("On campus") // On campus | Online | Hybrid
+  venue                 String?
+  start_date            DateTime
+  end_date              DateTime?
+  registration_deadline DateTime?
+  capacity              Int
+  // Draft | Submitted | Rejected | Registration open | Registration closed | Ongoing | Completed | Cancelled
+  status                String    @default("Draft")
+  learning_objectives   String?
+  prerequisites         String?
+  eligibility           String?
+  trainer_name          String?
+  contact_details       String?
+  review_note           String?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  category_id   String
+  category      Category   @relation(fields: [category_id], references: [id])
+  department_id String
+  department    Department @relation(fields: [department_id], references: [id])
+  created_by    String
+  creator       User       @relation("ProgramOwner", fields: [created_by], references: [id])
+  reviewed_by   String?
+  reviewer      User?      @relation("ProgramReviewer", fields: [reviewed_by], references: [id], onDelete: SetNull)
+
+  sessions      Session[]
+  registrations Registration[]
+
+  @@index([status])
+  @@index([department_id])
+  @@index([category_id])
+  @@index([created_by])
+  @@index([start_date])
+}
+
+model Session {
+  id            String   @id @default(cuid())
+  program_id    String
+  program       Program  @relation(fields: [program_id], references: [id], onDelete: Cascade)
+  title         String
+  session_date  DateTime
+  start_time    String   // "HH:mm" (24-hour)
+  end_time      String   // "HH:mm" (24-hour)
+  venue         String?
+  trainer_name  String?
+  created_at    DateTime @default(now())
+
+  @@index([program_id])
+}
+
+model Registration {
+  id           String    @id @default(cuid())
+  program_id   String
+  program      Program   @relation(fields: [program_id], references: [id], onDelete: Cascade)
+  user_id      String
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  // registered | waitlisted | cancelled
+  status       String    @default("registered")
+  cancelled_at DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  @@unique([program_id, user_id])
+  @@index([user_id])
+  @@index([program_id, status])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  user_id     String?
+  user        User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  action      String
+  entity_type String?
+  entity_id   String?
+  details     String?
+  ip_address  String?
+  created_at  DateTime @default(now())
+
+  @@index([user_id])
+  @@index([created_at])
+}

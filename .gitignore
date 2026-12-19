@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment files (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local databases (SQLite)
+*.db
+*.db-journal
+*.sqlite
+prisma/dev.db*
+prisma/test.db*
+server/prisma/dev.db*
+server/prisma/test.db*
+
+# Uploads
+uploads/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
