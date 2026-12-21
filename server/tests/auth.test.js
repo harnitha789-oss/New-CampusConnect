@@ -11,8 +11,8 @@ let studentToken
 beforeEach(async () => {
   await resetDb()
   base = await seedBase()
-  facultyToken = await login('faculty@test.edu')
-  studentToken = await login('student@test.edu')
+  facultyToken = await login('FAC001')
+  studentToken = await login('STU001')
 })
 
 afterAll(async () => {
@@ -22,7 +22,7 @@ afterAll(async () => {
 describe('POST /api/auth/register', () => {
   const validPayload = () => ({
     full_name: 'New Student',
-    email: 'New.Student@Example.com',
+    uid: 'new.stu-01',
     password: 'Secret123',
     role: 'student',
     department_id: base.cse.id,
@@ -34,12 +34,12 @@ describe('POST /api/auth/register', () => {
 
     expect(res.status).toBe(201)
     expect(res.body.token).toBeTruthy()
-    expect(res.body.user.email).toBe('new.student@example.com')
+    expect(res.body.user.uid).toBe('NEW.STU-01')
     expect(res.body.user.role).toBe('student')
     expect(res.body.user.academic_year).toBe(2)
     expect(res.body.user.password_hash).toBeUndefined()
 
-    const stored = await prisma.user.findUnique({ where: { email: 'new.student@example.com' } })
+    const stored = await prisma.user.findUnique({ where: { uid: 'NEW.STU-01' } })
     expect(stored.password_hash).not.toBe('Secret123')
     expect(stored.password_hash.startsWith('$2')).toBe(true) // bcrypt hash
     expect(await bcrypt.compare('Secret123', stored.password_hash)).toBe(true)
@@ -56,16 +56,16 @@ describe('POST /api/auth/register', () => {
       .send({ ...validPayload(), role: 'admin' })
 
     expect(res.status).toBe(422)
-    expect(await prisma.user.findFirst({ where: { role: 'admin', email: 'new.student@example.com' } })).toBeNull()
+    expect(await prisma.user.findFirst({ where: { role: 'admin', uid: 'NEW.STU-01' } })).toBeNull()
   })
 
-  it('rejects duplicate emails regardless of letter case', async () => {
+  it('rejects duplicate UIDs regardless of letter case', async () => {
     const first = await request(app).post('/api/auth/register').send(validPayload())
     expect(first.status).toBe(201)
 
     const second = await request(app)
       .post('/api/auth/register')
-      .send({ ...validPayload(), email: 'NEW.STUDENT@example.com' })
+      .send({ ...validPayload(), uid: 'NEW.stu-01' })
 
     expect(second.status).toBe(409)
     expect(second.body.message).toMatch(/already exists/i)
@@ -83,16 +83,16 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(422)
   })
 
-  it('rejects an unknown department and an invalid email', async () => {
+  it('rejects an unknown department and an invalid UID', async () => {
     const badDept = await request(app)
       .post('/api/auth/register')
       .send({ ...validPayload(), department_id: 'does-not-exist' })
     expect(badDept.status).toBe(422)
 
-    const badEmail = await request(app)
+    const badUid = await request(app)
       .post('/api/auth/register')
-      .send({ ...validPayload(), email: 'not-an-email' })
-    expect(badEmail.status).toBe(422)
+      .send({ ...validPayload(), uid: 'a!' })
+    expect(badUid.status).toBe(422)
   })
 
   it('does not keep an academic year for non-student roles', async () => {
@@ -110,27 +110,27 @@ describe('POST /api/auth/login', () => {
   it('logs in with valid credentials and returns user + token', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'FACULTY@test.edu', password: PASSWORD })
+      .send({ uid: 'fac001', password: PASSWORD })
 
     expect(res.status).toBe(200)
     expect(res.body.token).toBeTruthy()
-    expect(res.body.user.email).toBe('faculty@test.edu')
+    expect(res.body.user.uid).toBe('FAC001')
     expect(res.body.user.role).toBe('faculty')
     expect(res.body.user.password_hash).toBeUndefined()
   })
 
-  it('gives the same generic error for a wrong password and an unknown email', async () => {
+  it('gives the same generic error for a wrong password and an unknown UID', async () => {
     const wrongPassword = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'student@test.edu', password: 'WrongPass123' })
-    const unknownEmail = await request(app)
+      .send({ uid: 'STU001', password: 'WrongPass123' })
+    const unknownUid = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'nobody@test.edu', password: PASSWORD })
+      .send({ uid: 'NOBODY001', password: PASSWORD })
 
     expect(wrongPassword.status).toBe(401)
-    expect(unknownEmail.status).toBe(401)
-    expect(wrongPassword.body.message).toBe('Invalid email or password.')
-    expect(unknownEmail.body.message).toBe(wrongPassword.body.message)
+    expect(unknownUid.status).toBe(401)
+    expect(wrongPassword.body.message).toBe('Invalid UID or password.')
+    expect(unknownUid.body.message).toBe(wrongPassword.body.message)
 
     const failedAudit = await prisma.auditLog.findFirst({ where: { action: 'auth.login_failed' } })
     expect(failedAudit).not.toBeNull()
@@ -140,7 +140,7 @@ describe('POST /api/auth/login', () => {
     await prisma.user.update({ where: { id: base.student.id }, data: { is_active: false } })
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'student@test.edu', password: PASSWORD })
+      .send({ uid: 'STU001', password: PASSWORD })
 
     expect(res.status).toBe(403)
   })
@@ -220,12 +220,12 @@ describe('PUT /api/auth/password', () => {
 
     const oldLogin = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'student@test.edu', password: PASSWORD })
+      .send({ uid: 'STU001', password: PASSWORD })
     expect(oldLogin.status).toBe(401)
 
     const newLogin = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'student@test.edu', password: 'NewSecret456' })
+      .send({ uid: 'STU001', password: 'NewSecret456' })
     expect(newLogin.status).toBe(200)
   })
 

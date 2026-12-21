@@ -1,6 +1,15 @@
 import { body } from 'express-validator'
 
-const lowerEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value)
+const normalizeUid = (value) => (typeof value === 'string' ? value.trim().toUpperCase() : value)
+
+const uidRule = () =>
+  body('uid')
+    .isString()
+    .withMessage('UID is required.')
+    .bail()
+    .customSanitizer(normalizeUid)
+    .matches(/^[A-Z0-9._-]{3,32}$/)
+    .withMessage('UID must be 3 to 32 characters (letters, numbers, ., _, or -).')
 
 const passwordRule = (field, label = 'Password') =>
   body(field)
@@ -24,16 +33,7 @@ export const registerRules = [
     .trim()
     .isLength({ min: 2, max: 100 })
     .withMessage('Full name must be between 2 and 100 characters.'),
-  body('email')
-    .isString()
-    .withMessage('Email is required.')
-    .bail()
-    .customSanitizer(lowerEmail)
-    .isEmail()
-    .withMessage('Please enter a valid email address.')
-    .bail()
-    .isLength({ max: 254 })
-    .withMessage('Email is too long.'),
+  uidRule(),
   passwordRule('password'),
   // Self-registration can never create an admin. Admins are created by seeding / promotion.
   body('role')
@@ -55,13 +55,13 @@ export const registerRules = [
 ]
 
 export const loginRules = [
-  body('email')
+  body('uid')
     .isString()
-    .withMessage('Email is required.')
+    .withMessage('UID is required.')
     .bail()
-    .customSanitizer(lowerEmail)
-    .isEmail()
-    .withMessage('Please enter a valid email address.'),
+    .customSanitizer(normalizeUid)
+    .notEmpty()
+    .withMessage('UID is required.'),
   body('password')
     .isString()
     .withMessage('Password is required.')

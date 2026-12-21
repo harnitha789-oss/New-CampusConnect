@@ -14,6 +14,7 @@
  * Change or remove these accounts before deploying anywhere real.
  */
 import { PrismaClient } from '@prisma/client'
+import { PrismaLibSQL } from '@prisma/adapter-libsql'
 import bcrypt from 'bcryptjs'
 import dotenv from 'dotenv'
 import path from 'node:path'
@@ -22,7 +23,18 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
-const prisma = new PrismaClient()
+const createSeedClient = () => {
+  if (process.env.TURSO_DATABASE_URL) {
+    const adapter = new PrismaLibSQL({
+      url: process.env.TURSO_DATABASE_URL,
+      authToken: process.env.TURSO_AUTH_TOKEN || undefined,
+    })
+    return new PrismaClient({ adapter })
+  }
+  return new PrismaClient()
+}
+
+const prisma = createSeedClient()
 const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10)
 
 const at = (dayOffset, hour = 9, minute = 0) => {
@@ -60,14 +72,14 @@ const categories = [
 ]
 
 const demoUsers = [
-  { email: 'admin@campus.edu', full_name: 'Ananya Rao', role: 'admin', password: 'Admin@12345', departmentCode: 'CSE' },
-  { email: 'faculty@campus.edu', full_name: 'Dr. Meera Krishnan', role: 'faculty', password: 'Faculty@12345', departmentCode: 'CSE' },
-  { email: 'faculty.ece@campus.edu', full_name: 'Dr. Vikram Iyer', role: 'faculty', password: 'Faculty@12345', departmentCode: 'ECE' },
-  { email: 'faculty.aids@campus.edu', full_name: 'Dr. Kavya Menon', role: 'faculty', password: 'Faculty@12345', departmentCode: 'AI&DS' },
-  { email: 'organiser@campus.edu', full_name: 'Rahul Verma', role: 'organiser', password: 'Organiser@12345', departmentCode: 'CSE' },
-  { email: 'placement@campus.edu', full_name: 'Sneha Kulkarni', role: 'organiser', password: 'Organiser@12345', departmentCode: 'PLACE' },
-  { email: 'student@campus.edu', full_name: 'Priya Sharma', role: 'student', password: 'Student@12345', departmentCode: 'CSE', academic_year: 3 },
-  { email: 'student2@campus.edu', full_name: 'Arjun Nair', role: 'student', password: 'Student@12345', departmentCode: 'ECE', academic_year: 2 },
+  { uid: 'ADMIN001', full_name: 'Ananya Rao', role: 'admin', password: 'Admin@12345', departmentCode: 'CSE' },
+  { uid: 'FAC001', full_name: 'Dr. Meera Krishnan', role: 'faculty', password: 'Faculty@12345', departmentCode: 'CSE' },
+  { uid: 'FAC002', full_name: 'Dr. Vikram Iyer', role: 'faculty', password: 'Faculty@12345', departmentCode: 'ECE' },
+  { uid: 'FAC003', full_name: 'Dr. Kavya Menon', role: 'faculty', password: 'Faculty@12345', departmentCode: 'AI&DS' },
+  { uid: 'ORG001', full_name: 'Rahul Verma', role: 'organiser', password: 'Organiser@12345', departmentCode: 'CSE' },
+  { uid: 'ORG002', full_name: 'Sneha Kulkarni', role: 'organiser', password: 'Organiser@12345', departmentCode: 'PLACE' },
+  { uid: 'STU001', full_name: 'Priya Sharma', role: 'student', password: 'Student@12345', departmentCode: 'CSE', academic_year: 3 },
+  { uid: 'STU002', full_name: 'Arjun Nair', role: 'student', password: 'Student@12345', departmentCode: 'ECE', academic_year: 2 },
 ]
 
 const demoPrograms = [
@@ -76,7 +88,7 @@ const demoPrograms = [
     description: 'A hands-on six-week bootcamp covering modern web development: HTML/CSS foundations, JavaScript, React on the front end, and Node.js with Express and SQL on the back end. Build and deploy a real project in teams.',
     category: 'Workshops & Training',
     departmentCode: 'CSE',
-    creatorEmail: 'organiser@campus.edu',
+    creatorUid: 'ORG001',
     format: 'Hybrid',
     venue: 'Lab 302, CSE Block',
     startOffset: 20,
@@ -100,7 +112,7 @@ const demoPrograms = [
     description: 'A two-day technical symposium with paper presentations, project expo, robotics demo, and guest lectures from industry and academia. A flagship event for students across all engineering departments.',
     category: 'Technical Events',
     departmentCode: 'ECE',
-    creatorEmail: 'faculty.ece@campus.edu',
+    creatorUid: 'FAC002',
     format: 'On campus',
     venue: 'Main Auditorium',
     startOffset: 55,
@@ -123,7 +135,7 @@ const demoPrograms = [
     description: 'A structured placement readiness series covering aptitude, data structures, problem solving, resume building, group discussions, and mock interviews with feedback from recruiters.',
     category: 'Placement & Career',
     departmentCode: 'PLACE',
-    creatorEmail: 'placement@campus.edu',
+    creatorUid: 'ORG002',
     format: 'On campus',
     venue: 'Seminar Hall, Block B',
     startOffset: 12,
@@ -145,7 +157,7 @@ const demoPrograms = [
     description: 'A weekend workshop introducing Python for data analysis: pandas, visualisation, and an introduction to machine learning with small hands-on datasets.',
     category: 'Workshops & Training',
     departmentCode: 'AI&DS',
-    creatorEmail: 'faculty.aids@campus.edu',
+    creatorUid: 'FAC003',
     format: 'Hybrid',
     venue: 'AI Lab, Block C',
     startOffset: 30,
@@ -168,7 +180,7 @@ const demoPrograms = [
     description: 'A practical clinic for final-year students and research scholars on framing a research problem, literature review, structure of a paper, citation tools, and avoiding plagiarism.',
     category: 'Research & Innovation',
     departmentCode: 'CSE',
-    creatorEmail: 'faculty@campus.edu',
+    creatorUid: 'FAC001',
     format: 'On campus',
     venue: 'Seminar Hall, CSE Block',
     startOffset: 35,
@@ -185,7 +197,7 @@ const demoPrograms = [
     description: 'An informal open house where the Robotics Club showcases its current projects and invites new members to join upcoming builds. Draft — not yet submitted for approval.',
     category: 'Technical Events',
     departmentCode: 'CSE',
-    creatorEmail: 'organiser@campus.edu',
+    creatorUid: 'ORG001',
     format: 'On campus',
     venue: 'Innovation Lab',
     startOffset: 42,
@@ -224,13 +236,13 @@ async function main() {
   const categoryByName = Object.fromEntries(allCategories.map((c) => [c.name, c]))
 
   // 3. Users (only created if missing — existing passwords are never overwritten)
-  const userByEmail = {}
+  const userByUid = {}
   for (const spec of demoUsers) {
-    let user = await prisma.user.findUnique({ where: { email: spec.email } })
+    let user = await prisma.user.findUnique({ where: { uid: spec.uid } })
     if (!user) {
       user = await prisma.user.create({
         data: {
-          email: spec.email,
+          uid: spec.uid,
           full_name: spec.full_name,
           role: spec.role,
           password_hash: await bcrypt.hash(spec.password, SALT_ROUNDS),
@@ -238,9 +250,9 @@ async function main() {
           academic_year: spec.academic_year ?? null,
         },
       })
-      console.log(`  created user ${spec.email} (${spec.role})`)
+      console.log(`  created user ${spec.uid} (${spec.role})`)
     }
-    userByEmail[spec.email] = user
+    userByUid[spec.uid] = user
   }
 
   // 4. Programs (skip by title if they already exist)
@@ -248,7 +260,7 @@ async function main() {
     const existing = await prisma.program.findFirst({ where: { title: spec.title } })
     if (existing) continue
 
-    const creator = userByEmail[spec.creatorEmail]
+    const creator = userByUid[spec.creatorUid]
     const department = deptByCode[spec.departmentCode]
     const category = categoryByName[spec.category]
 
@@ -276,7 +288,7 @@ async function main() {
         category_id: category.id,
         department_id: department.id,
         created_by: creator.id,
-        reviewed_by: spec.status === 'Registration open' ? userByEmail['admin@campus.edu']?.id || null : null,
+        reviewed_by: spec.status === 'Registration open' ? userByUid['ADMIN001']?.id || null : null,
         sessions: spec.sessions?.length
           ? {
               create: spec.sessions.map((s) => ({
@@ -296,7 +308,7 @@ async function main() {
 
   // 5. One demo registration so the student dashboard is not empty
   const bootcamp = await prisma.program.findFirst({ where: { title: 'Full-Stack Web Development Bootcamp' } })
-  const demoStudent = userByEmail['student@campus.edu']
+  const demoStudent = userByUid['STU001']
   if (bootcamp && demoStudent) {
     await prisma.registration.upsert({
       where: { program_id_user_id: { program_id: bootcamp.id, user_id: demoStudent.id } },
@@ -306,8 +318,8 @@ async function main() {
   }
 
   console.log('\nSeed complete. Demo accounts (local development only):')
-  for (const spec of demoUsers.slice(0, 7)) {
-    console.log(`  ${spec.role.padEnd(10)} ${spec.email.padEnd(26)} ${spec.password}`)
+  for (const spec of demoUsers) {
+    console.log(`  ${spec.role.padEnd(10)} ${spec.uid.padEnd(12)} ${spec.password}`)
   }
 }
 

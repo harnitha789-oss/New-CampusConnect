@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
-import { LogIn, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react'
+import { LogIn, Hash, Lock, AlertCircle, ArrowRight } from 'lucide-react'
 
 export const Login = () => {
-  const [email, setEmail] = useState('')
+  const [uid, setUid] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -16,11 +16,11 @@ export const Login = () => {
     setError('')
     setIsSubmitting(true)
     try {
-      await login(email, password)
+      await login(uid.trim(), password)
       navigate('/dashboard')
     } catch (err) {
       const message = err?.response?.data?.message
-      setError(message || 'Invalid email or password. Please try again.')
+      setError(message || 'Invalid UID or password. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -47,18 +47,18 @@ export const Login = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="label">Email address</label>
+              <label htmlFor="uid" className="label">UID</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
+                <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
                 <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="uid"
+                  type="text"
+                  value={uid}
+                  onChange={(e) => setUid(e.target.value)}
                   required
-                  autoComplete="email"
-                  placeholder="you@college.edu"
-                  className="input pl-10"
+                  autoComplete="username"
+                  placeholder="e.g. STU001"
+                  className="input pl-10 uppercase"
                 />
               </div>
             </div>

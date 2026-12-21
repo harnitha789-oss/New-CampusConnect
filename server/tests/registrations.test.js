@@ -15,12 +15,12 @@ let student3Token
 beforeEach(async () => {
   await resetDb()
   base = await seedBase()
-  organiserToken = await login('organiser@test.edu')
-  adminToken = await login('admin@test.edu')
-  facultyToken = await login('faculty@test.edu')
-  studentToken = await login('student@test.edu')
-  student2Token = await login('student2@test.edu')
-  student3Token = await login('student3@test.edu')
+  organiserToken = await login('ORG001')
+  adminToken = await login('ADMIN001')
+  facultyToken = await login('FAC001')
+  studentToken = await login('STU001')
+  student2Token = await login('STU002')
+  student3Token = await login('STU003')
 })
 
 afterAll(async () => {
@@ -30,14 +30,14 @@ afterAll(async () => {
 const register = (programId, token) =>
   request(app).post('/api/registrations').set(auth(token)).send({ program_id: programId })
 
-const makeExtraStudent = async (email) => {
+const makeExtraStudent = async (uid) => {
   const user = await prisma.user.create({
     data: {
-      email, full_name: 'Extra Student', role: 'student',
+      uid, full_name: 'Extra Student', role: 'student',
       password_hash: await bcrypt.hash(PASSWORD, 4), department_id: base.cse.id,
     },
   })
-  const token = await login(email)
+  const token = await login(uid)
   return { user, token }
 }
 
@@ -156,7 +156,7 @@ describe('Capacity and waitlist', () => {
 
   it('promotes the earliest waitlisted student when a registered student cancels', async () => {
     const program = await createOpenProgram(base, { capacity: 2 })
-    const { user: student4, token: student4Token } = await makeExtraStudent('student4@test.edu')
+    const { user: student4, token: student4Token } = await makeExtraStudent('STU004')
 
     const first = await register(program.id, studentToken)
     await register(program.id, student2Token)
@@ -186,7 +186,7 @@ describe('Capacity and waitlist', () => {
     const stillWaiting = await prisma.registration.findUnique({ where: { id: waitlisted3.body.registration.id } })
     expect(promoted.status).toBe('registered')
     expect(stillWaiting.status).toBe('waitlisted')
-    expect(student4.email).toBe('student4@test.edu')
+    expect(student4.uid).toBe('STU004')
   })
 
   it('does not promote anyone when a waitlisted student cancels', async () => {

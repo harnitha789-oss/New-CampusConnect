@@ -18,11 +18,11 @@ const router = Router()
 // POST /api/auth/register — self-registration (student, faculty, organiser only)
 router.post('/register', registerRules, validate, async (req, res, next) => {
   try {
-    const { full_name, email, password, role = 'student', department_id, academic_year } = req.body
+    const { full_name, uid, password, role = 'student', department_id, academic_year } = req.body
 
-    const existing = await prisma.user.findUnique({ where: { email } })
+    const existing = await prisma.user.findUnique({ where: { uid } })
     if (existing) {
-      return res.status(409).json({ message: 'An account with this email already exists.' })
+      return res.status(409).json({ message: 'An account with this UID already exists.' })
     }
 
     if (department_id) {
@@ -37,7 +37,7 @@ router.post('/register', registerRules, validate, async (req, res, next) => {
     const user = await prisma.user.create({
       data: {
         full_name,
-        email,
+        uid,
         password_hash,
         role,
         department_id: department_id || null,
@@ -64,12 +64,12 @@ router.post('/register', registerRules, validate, async (req, res, next) => {
 // POST /api/auth/login
 router.post('/login', loginRules, validate, async (req, res, next) => {
   try {
-    const { email, password } = req.body
-    const invalid = { message: 'Invalid email or password.' }
+    const { uid, password } = req.body
+    const invalid = { message: 'Invalid UID or password.' }
 
-    const user = await prisma.user.findUnique({ where: { email } })
+    const user = await prisma.user.findUnique({ where: { uid } })
     if (!user) {
-      await logAudit({ action: 'auth.login_failed', details: { email }, req })
+      await logAudit({ action: 'auth.login_failed', details: { uid }, req })
       return res.status(401).json(invalid)
     }
 

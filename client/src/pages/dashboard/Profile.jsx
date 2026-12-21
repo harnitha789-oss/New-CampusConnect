@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import api from '@/services/api'
-import { User, Mail, Building2, GraduationCap, AlertCircle, CheckCircle2, Save } from 'lucide-react'
+import { User, Hash, Building2, GraduationCap, AlertCircle, CheckCircle2, Save } from 'lucide-react'
 
 export const Profile = () => {
   const { user, updateProfile } = useAuth()
@@ -92,8 +92,8 @@ export const Profile = () => {
         <div className="min-w-0">
           <p className="font-medium text-text truncate">{user?.full_name}</p>
           <p className="text-sm text-text-secondary truncate inline-flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5" />
-            {user?.email}
+            <Hash className="w-3.5 h-3.5" />
+            {user?.uid}
           </p>
         </div>
         <span className="badge bg-primary/10 text-primary text-xs capitalize ml-auto flex-shrink-0">{user?.role}</span>

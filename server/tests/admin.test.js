@@ -12,10 +12,10 @@ let studentToken
 beforeEach(async () => {
   await resetDb()
   base = await seedBase()
-  adminToken = await login('admin@test.edu')
-  facultyToken = await login('faculty@test.edu')
-  organiserToken = await login('organiser@test.edu')
-  studentToken = await login('student@test.edu')
+  adminToken = await login('ADMIN001')
+  facultyToken = await login('FAC001')
+  organiserToken = await login('ORG001')
+  studentToken = await login('STU001')
 })
 
 afterAll(async () => {
@@ -100,11 +100,11 @@ describe('GET /api/admin/users', () => {
 
     for (const user of res.body.users) {
       expect(user.password_hash).toBeUndefined()
-      expect(user.email).toBeTruthy()
+      expect(user.uid).toBeTruthy()
       expect(user.role).toBeTruthy()
     }
 
-    const student = res.body.users.find((u) => u.email === 'student@test.edu')
+    const student = res.body.users.find((u) => u.uid === 'STU001')
     expect(student.department).toEqual({ id: base.cse.id, name: 'Computer Science and Engineering', code: 'CSE' })
   })
 })
@@ -112,7 +112,7 @@ describe('GET /api/admin/users', () => {
 describe('Audit trail', () => {
   it('records key actions with the acting user', async () => {
     await createOpenProgram(base, { title: 'Audited Program' })
-    const student = await prisma.user.findUnique({ where: { email: 'student@test.edu' } })
+    const student = await prisma.user.findUnique({ where: { uid: 'STU001' } })
     const program = await prisma.program.findFirst({ where: { title: 'Audited Program' } })
 
     await request(app).post('/api/registrations').set(auth(studentToken)).send({ program_id: program.id })

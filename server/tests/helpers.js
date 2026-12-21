@@ -39,24 +39,24 @@ export const seedBase = async () => {
   const makeUser = (data) =>
     prisma.user.create({ data: { password_hash: hash, ...data } })
 
-  const admin = await makeUser({ email: 'admin@test.edu', full_name: 'Admin User', role: 'admin' })
+  const admin = await makeUser({ uid: 'ADMIN001', full_name: 'Admin User', role: 'admin' })
   const faculty = await makeUser({
-    email: 'faculty@test.edu', full_name: 'Faculty CSE', role: 'faculty', department_id: cse.id,
+    uid: 'FAC001', full_name: 'Faculty CSE', role: 'faculty', department_id: cse.id,
   })
   const facultyEce = await makeUser({
-    email: 'faculty.ece@test.edu', full_name: 'Faculty ECE', role: 'faculty', department_id: ece.id,
+    uid: 'FAC002', full_name: 'Faculty ECE', role: 'faculty', department_id: ece.id,
   })
   const organiser = await makeUser({
-    email: 'organiser@test.edu', full_name: 'Organiser CSE', role: 'organiser', department_id: cse.id,
+    uid: 'ORG001', full_name: 'Organiser CSE', role: 'organiser', department_id: cse.id,
   })
   const student = await makeUser({
-    email: 'student@test.edu', full_name: 'Student One', role: 'student', department_id: cse.id, academic_year: 2,
+    uid: 'STU001', full_name: 'Student One', role: 'student', department_id: cse.id, academic_year: 2,
   })
   const student2 = await makeUser({
-    email: 'student2@test.edu', full_name: 'Student Two', role: 'student', department_id: cse.id, academic_year: 3,
+    uid: 'STU002', full_name: 'Student Two', role: 'student', department_id: cse.id, academic_year: 3,
   })
   const student3 = await makeUser({
-    email: 'student3@test.edu', full_name: 'Student Three', role: 'student', department_id: cse.id, academic_year: 1,
+    uid: 'STU003', full_name: 'Student Three', role: 'student', department_id: cse.id, academic_year: 1,
   })
 
   return {
@@ -67,10 +67,10 @@ export const seedBase = async () => {
 }
 
 /** Log a seeded user in through the real API and return their JWT. */
-export const login = async (email, password = PASSWORD) => {
-  const res = await request(app).post('/api/auth/login').send({ email, password })
+export const login = async (uid, password = PASSWORD) => {
+  const res = await request(app).post('/api/auth/login').send({ uid, password })
   if (res.status !== 200) {
-    throw new Error(`login failed for ${email}: ${res.status} ${JSON.stringify(res.body)}`)
+    throw new Error(`login failed for ${uid}: ${res.status} ${JSON.stringify(res.body)}`)
   }
   return res.body.token
 }
@@ -95,8 +95,8 @@ export const sampleProgram = (base, overrides = {}) => ({
  * using the real create → submit → approve workflow.
  */
 export const createOpenProgram = async (base, overrides = {}) => {
-  const organiserToken = await login('organiser@test.edu')
-  const adminToken = await login('admin@test.edu')
+  const organiserToken = await login('ORG001')
+  const adminToken = await login('ADMIN001')
 
   const created = await request(app)
     .post('/api/programs')

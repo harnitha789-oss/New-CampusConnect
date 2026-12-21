@@ -1,9 +1,6 @@
 // CampusConnect database schema
-// Provider: SQLite for development. To migrate to MySQL later:
-//   1. change provider to "mysql"
-//   2. set DATABASE_URL="mysql://user:pass@localhost:3306/campusconnect"
-//   3. run `npx prisma migrate dev`
-// The models below stay the same — Prisma maps them to the new database.
+// Supports Turso (libSQL) via @prisma/adapter-libsql when TURSO_DATABASE_URL is set,
+// and local SQLite (file:./dev.db / file:./test.db) for tests or offline fallback.
 
 generator client {
   provider = "prisma-client-js"
@@ -29,7 +26,7 @@ model Department {
 
 model User {
   id            String   @id @default(cuid())
-  email         String   @unique
+  uid           String   @unique
   password_hash String
   full_name     String
   // Role values used in this release: student | faculty | organiser | admin

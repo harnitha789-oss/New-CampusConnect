@@ -227,7 +227,7 @@ export const AdminDashboard = () => {
               <thead className="bg-surface-soft border-b border-gray-200">
                 <tr>
                   <th className="text-left font-medium text-text-secondary px-4 py-3">Name</th>
-                  <th className="text-left font-medium text-text-secondary px-4 py-3 hidden md:table-cell">Email</th>
+                  <th className="text-left font-medium text-text-secondary px-4 py-3 hidden md:table-cell">UID</th>
                   <th className="text-left font-medium text-text-secondary px-4 py-3 hidden sm:table-cell">Department</th>
                   <th className="text-left font-medium text-text-secondary px-4 py-3">Role</th>
                 </tr>
@@ -236,7 +236,7 @@ export const AdminDashboard = () => {
                 {users.map((u) => (
                   <tr key={u.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium text-text">{u.full_name}</td>
-                    <td className="px-4 py-3 text-text-secondary hidden md:table-cell">{u.email}</td>
+                    <td className="px-4 py-3 text-text-secondary font-mono text-xs hidden md:table-cell">{u.uid}</td>
                     <td className="px-4 py-3 text-text-secondary hidden sm:table-cell">
                       {u.department ? `${u.department.code} — ${u.department.name}` : '—'}
                     </td>

@@ -5,7 +5,7 @@ import { env } from '../config/env.js'
 // Fields that are safe to send to the client. password_hash is NEVER included.
 export const USER_PUBLIC_SELECT = {
   id: true,
-  email: true,
+  uid: true,
   full_name: true,
   role: true,
   department_id: true,

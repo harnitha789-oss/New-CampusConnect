@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import api from '@/services/api'
-import { UserPlus, Mail, Lock, User, Building2, AlertCircle, ArrowRight, GraduationCap } from 'lucide-react'
+import { UserPlus, Hash, Lock, User, Building2, AlertCircle, ArrowRight, GraduationCap } from 'lucide-react'
 
 export const Register = () => {
   const [formData, setFormData] = useState({
     full_name: '',
-    email: '',
+    uid: '',
     password: '',
     confirmPassword: '',
     role: 'student',
@@ -48,7 +48,7 @@ export const Register = () => {
     try {
       await register({
         full_name: formData.full_name,
-        email: formData.email,
+        uid: formData.uid.trim(),
         password: formData.password,
         role: formData.role,
         department_id: formData.department_id || undefined,
@@ -101,20 +101,21 @@ export const Register = () => {
             </div>
 
             <div>
-              <label htmlFor="email" className="label">Email address</label>
+              <label htmlFor="uid" className="label">UID</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
+                <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
                 <input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => update('email', e.target.value)}
+                  id="uid"
+                  type="text"
+                  value={formData.uid}
+                  onChange={(e) => update('uid', e.target.value)}
                   required
-                  autoComplete="email"
-                  placeholder="you@college.edu"
-                  className="input pl-10"
+                  autoComplete="username"
+                  placeholder="e.g. STU2026001"
+                  className="input pl-10 uppercase"
                 />
               </div>
+              <p className="mt-1 text-xs text-text-secondary">3–32 characters (letters, numbers, ., _, or -).</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

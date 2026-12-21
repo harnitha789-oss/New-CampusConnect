@@ -26,8 +26,8 @@ export const AuthProvider = ({ children }) => {
     initAuth()
   }, [])
 
-  const login = useCallback(async (email, password) => {
-    const response = await api.post('/auth/login', { email, password })
+  const login = useCallback(async (uid, password) => {
+    const response = await api.post('/auth/login', { uid, password })
     const { token, user: userData } = response.data
     localStorage.setItem('cc_token', token)
     setUser(userData)

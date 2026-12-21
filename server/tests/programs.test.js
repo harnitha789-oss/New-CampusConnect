@@ -13,11 +13,11 @@ let studentToken
 beforeEach(async () => {
   await resetDb()
   base = await seedBase()
-  adminToken = await login('admin@test.edu')
-  facultyToken = await login('faculty@test.edu')
-  organiserToken = await login('organiser@test.edu')
-  facultyEceToken = await login('faculty.ece@test.edu')
-  studentToken = await login('student@test.edu')
+  adminToken = await login('ADMIN001')
+  facultyToken = await login('FAC001')
+  organiserToken = await login('ORG001')
+  facultyEceToken = await login('FAC002')
+  studentToken = await login('STU001')
 })
 
 afterAll(async () => {
@@ -280,7 +280,7 @@ describe('Public program visibility and filtering', () => {
     // Make programA the most popular (add two registered rows with different students)
     const extra = await prisma.user.create({
       data: {
-        email: 'extra@test.edu', full_name: 'Extra Student', role: 'student',
+        uid: 'EXTRA001', full_name: 'Extra Student', role: 'student',
         password_hash: 'x', department_id: base.cse.id,
       },
     })
